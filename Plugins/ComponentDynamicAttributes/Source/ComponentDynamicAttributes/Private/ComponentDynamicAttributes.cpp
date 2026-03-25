@@ -13,7 +13,7 @@ void FComponentDynamicAttributesModule::StartupModule()
 {
 	// This code will execute after your module is loaded into memory; the exact timing is specified in the .uplugin file per-module
 
-	// Adding a path to plugin tags - fixed to use correct plugin directory
+	// Adding a path to plugin tags
 	UGameplayTagsManager::Get().AddTagIniSearchPath(
 		FPaths::ProjectPluginsDir() / TEXT("ComponentDynamicAttributes/Config/Tags"));
 }

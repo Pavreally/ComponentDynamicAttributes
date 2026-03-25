@@ -11,9 +11,11 @@ Unreal Engine 5 Actor component for dynamic attribute management in single-playe
 ## Latest Updates
 `Experimental`
 
-`Version 1.0.0`
+`Version 1.0.1`
 - Built for Unreal Engine 5.7.4.
-- Added experimental version.
+- Aesthetic adjustments have been made to the prompts and function category names.
+- Renamed the function from "SetAttribute" to "RegisterAttribute" to improve code readability.
+- Added an experimental built-in C++ interface "AttributeModifierInterface" that allows calling requests to modify attribute values. Supported in Blueprint.
 
 ## What it's for
 - Dynamic management of attributes.

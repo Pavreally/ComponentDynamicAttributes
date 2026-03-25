@@ -51,15 +51,15 @@ struct FAttributeModifierCDA
 
 public:
 	// The type of modification to apply.
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Attribute")
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Attribute", meta = (ToolTip = "Operation applied by this modifier (Add, Multiply, Override)"))
 	EAttributeModifierTypeCDA Type = EAttributeModifierTypeCDA::Add;
 
 	// The value to apply based on the modifier type.
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Attribute")
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Attribute", meta = (ToolTip = "Numeric operand used by the modifier"))
 	float Value = 0.0f;
 
 	// The source of this modifier, used for removal by source.
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Attribute")
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Attribute", meta = (ToolTip = "Source tag used to identify and remove modifiers from a given source"))
 	FGameplayTag Source;
 
 	// Equality operator for modifier comparison.
@@ -80,27 +80,27 @@ struct FAttributeRuntimeDataCDA
 
 public:
 	// The current value of the attribute, clamped between MinValue and CachedMaxValue.
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Attribute")
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Attribute", meta = (ToolTip = "Current runtime value of the attribute (after modifiers)") )
 	float CurrentValue = 0.0f;
 
 	// The base value of the attribute before modifiers are applied.
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Attribute")
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Attribute", meta = (ToolTip = "Base value used as the starting point for modifier application") )
 	float BaseValue = 0.0f;
 
 	// The minimum allowed value for this attribute.
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Attribute")
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Attribute", meta = (ToolTip = "Minimum clamp for the attribute's value") )
 	float MinValue = 0.0f;
 
 	// The maximum allowed value for this attribute (hard cap).
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Attribute")
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Attribute", meta = (ToolTip = "Maximum clamp for the attribute's value (hard cap)") )
 	float MaxValue = 100.0f;
 
 	// The cached maximum value after modifiers are applied.
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Attribute")
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Attribute", meta = (ToolTip = "Cached computed maximum after applying modifiers") )
 	float CachedMaxValue = 0.0f;
 
 	// Active modifiers applied to this attribute.
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Attribute")
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Attribute", meta = (ToolTip = "List of active modifiers affecting this attribute") )
 	TArray<FAttributeModifierCDA> Modifiers;
 
 	// Internal flag indicating if the attribute needs recalculation.
@@ -119,27 +119,27 @@ struct FAttributeDefinitionCDA
 
 public:
 	// The gameplay tag that uniquely identifies this attribute.
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Attribute")
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Attribute", meta = (ToolTip = "Gameplay tag used to identify this attribute") )
 	FGameplayTag AttributeTag;
 
 	// The default base value for this attribute.
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Attribute")
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Attribute", meta = (ToolTip = "Default base value used at initialization") )
 	float BaseValue = 0.0f;
 
 	// The minimum allowed value for this attribute.
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Attribute")
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Attribute", meta = (ToolTip = "Minimum clamp for this attribute") )
 	float MinValue = 0.0f;
 
 	// The maximum allowed value for this attribute (hard cap).
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Attribute")
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Attribute", meta = (ToolTip = "Maximum clamp for this attribute (hard cap)") )
 	float MaxValue = 100.0f;
 
 	// Optional data table for level-based scaling of this attribute.
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Attribute|Scaling")
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Attribute|Scaling", meta = (ToolTip = "Data table mapping level -> base/min/max values") )
 	TObjectPtr<UDataTable> LevelTable = nullptr;
 
 	// Optional curve table for continuous scaling of this attribute.
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Attribute|Scaling")
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Attribute|Scaling", meta = (ToolTip = "Curve table used for continuous scaling by level") )
 	TObjectPtr<UCurveTable> CurveTable = nullptr;
 };
 
@@ -153,18 +153,18 @@ struct FAttributeLevelRowCDA : public FTableRowBase
 
 public:
 	// The level at which this value applies.
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Attribute")
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Attribute", meta = (ToolTip = "Row level for level-based scaling") )
 	int32 Level = 1;
 
 	// The base value of the attribute at this level.
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Attribute")
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Attribute", meta = (ToolTip = "Base value for this level") )
 	float BaseValue = 0.0f;
 
 	// The minimum allowed value at this level.
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Attribute")
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Attribute", meta = (ToolTip = "Minimum at this level") )
 	float MinValue = 0.0f;
 
 	// The maximum allowed value at this level.
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Attribute")
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Attribute", meta = (ToolTip = "Maximum at this level") )
 	float MaxValue = 100.0f;
 };

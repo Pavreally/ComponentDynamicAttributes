@@ -27,11 +27,11 @@ float UActorCDA::GetCurrentValue(FGameplayTag Tag)
 	return Attributes[Index].CurrentValue;
 }
 
-void UActorCDA::SetAttribute(FGameplayTag Tag, const FAttributeRuntimeDataCDA& NewAttribute)
+void UActorCDA::RegisterAttribute(FGameplayTag Tag, const FAttributeRuntimeDataCDA& NewAttribute)
 {
 	if (!Tag.IsValid())
 	{
-		UE_LOG(LogComponentDynamicAttributes, Warning, TEXT("ActorCDA::SetAttribute - Invalid GameplayTag: %s"), *Tag.ToString());
+		UE_LOG(LogComponentDynamicAttributes, Warning, TEXT("ActorCDA::RegisterAttribute - Invalid GameplayTag: %s"), *Tag.ToString());
 		return;
 	}
 

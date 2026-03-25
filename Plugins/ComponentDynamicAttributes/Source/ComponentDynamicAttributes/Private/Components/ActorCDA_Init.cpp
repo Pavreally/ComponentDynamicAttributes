@@ -9,13 +9,13 @@ void UActorCDA::InitializeAttributes()
 	Attributes.Reset();
 	AttributeDefinitions.Reset();
 
-	if (AttributesData.IsEmpty())
+	if (RegisteredAttributeAssets.IsEmpty())
 	{
 		return;
 	}
 
 	int32 TotalDefinitions = 0;
-	for (const TObjectPtr<UAttributesDataAssetCDA>& DataAsset : AttributesData)
+	for (const TObjectPtr<UAttributesDataAssetCDA>& DataAsset : RegisteredAttributeAssets)
 	{
 		if (IsValid(DataAsset))
 		{
@@ -26,7 +26,7 @@ void UActorCDA::InitializeAttributes()
 	Attributes.Reserve(TotalDefinitions);
 	AttributeDefinitions.Reserve(TotalDefinitions);
 
-	for (const TObjectPtr<UAttributesDataAssetCDA>& DataAsset : AttributesData)
+	for (const TObjectPtr<UAttributesDataAssetCDA>& DataAsset : RegisteredAttributeAssets)
 	{
 		if (!IsValid(DataAsset))
 		{
