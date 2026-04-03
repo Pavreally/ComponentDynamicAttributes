@@ -11,9 +11,9 @@ Unreal Engine 5 Actor component for dynamic attribute management in single-playe
 ## Latest Updates
 `Experimental`
 
-`Version 1.0.2`
+`Version 1.0.3`
 - Built for Unreal Engine 5.7.4.
-- Minor updates to the plugin documentation.
+- The encoding of the plugin file has been corrected.
 
 ## What it's for
 - Dynamic management of attributes.
