@@ -135,12 +135,17 @@ void UActorCDA::RemoveModifiersFromSource(FGameplayTag Source)
 
 	for (FAttributeRuntimeDataCDA& Data : Attributes)
 	{
-		const int32 RemovedCount = Data.Modifiers.RemoveAll([&Source](const FAttributeModifierCDA& Modifier)
+		bool bRemovedAny = false;
+		for (int32 ModifierIndex = Data.Modifiers.Num() - 1; ModifierIndex >= 0; --ModifierIndex)
 		{
-			return Modifier.Source == Source;
-		});
+			if (Data.Modifiers[ModifierIndex].Source == Source)
+			{
+				Data.Modifiers.RemoveAt(ModifierIndex);
+				bRemovedAny = true;
+			}
+		}
 
-		if (RemovedCount > 0)
+		if (bRemovedAny)
 		{
 			Data.bNeedsRecalculation = true;
 		}

@@ -11,9 +11,12 @@ Unreal Engine 5 Actor component for dynamic attribute management in single-playe
 ## Latest Updates
 `Experimental`
 
-`Version 1.0.3`
+`Version 1.0.4`
 - Built for Unreal Engine 5.7.4.
-- The encoding of the plugin file has been corrected.
+- Added attribute group collections.
+- Refactored and optimized the codebase.
+- Implemented a unified attribute registration pipeline.
+- Modified procedural attribute registration to specify tags via `FName` instead of `FGameplayTag`.
 
 ## What it's for
 - Dynamic management of attributes.

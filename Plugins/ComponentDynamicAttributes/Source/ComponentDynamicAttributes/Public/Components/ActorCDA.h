@@ -6,6 +6,7 @@
 #include "Components/ActorComponent.h"
 #include "GameplayTagContainer.h"
 #include "DataAsset/AttributesDataAssetCDA.h"
+#include "DataAsset/AttributesCollectionDataAssetCDA.h"
 #include "Structures/AttributeStructuresCDA.h"
 #include "ActorCDA.generated.h"
 
@@ -31,8 +32,12 @@ public:
 	// Sets default values for this component's properties
 	UActorCDA();
 
-	// Array of data assets used to initialize attributes.
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Dynamic Attributes CDA", meta = (Keywords = "CDA, Component Dynamic Attributes"))
+	// Collections of attribute data assets (applies first).
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Dynamic Attributes CDA", meta = (Keywords = "CDA, Component Dynamic Attributes"))
+	TArray<TObjectPtr<UAttributesCollectionDataAssetCDA>> RegisteredAttributeCollections;
+
+	// Array of data assets used to initialize attributes (applies after collections).
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Dynamic Attributes CDA", meta = (Keywords = "CDA, Component Dynamic Attributes"))
 	TArray<TObjectPtr<UAttributesDataAssetCDA>> RegisteredAttributeAssets;
 
 	// Runtime attribute storage for fast iteration.
@@ -66,13 +71,11 @@ public:
 	float GetCurrentValue(FGameplayTag Tag);
 
 	/**
-	 * Register an attribute's runtime data.
-	 *
-	 * @param Tag The gameplay tag of the attribute
-	 * @param NewAttribute The runtime data to register or replace
+	 * Procedural registration by attribute name (converts to GameplayTag internally).
+	 * @param AttributeName Name of the attribute (will be requested as a GameplayTag)
 	 */
 	UFUNCTION(BlueprintCallable, Category = "Dynamic Attributes CDA", meta = (Keywords = "CDA, Component Dynamic Attributes"))
-	void RegisterAttribute(FGameplayTag Tag, const FAttributeRuntimeDataCDA& NewAttribute);
+	void RegisterAttribute(FName AttributeName, const FAttributeRuntimeDataCDA &NewAttribute);
 
 	/**
 	 * Check if an attribute exists in runtime storage.
@@ -144,7 +147,7 @@ public:
 	 * @param Modifier The modifier to add
 	 */
 	UFUNCTION(BlueprintCallable, Category = "Dynamic Attributes CDA", meta = (Keywords = "CDA, Component Dynamic Attributes"))
-	void AddModifier(FGameplayTag Tag, const FAttributeModifierCDA& Modifier);
+	void AddModifier(FGameplayTag Tag, const FAttributeModifierCDA &Modifier);
 
 	/**
 	 * Remove a specific modifier from an attribute.
@@ -154,7 +157,7 @@ public:
 	 * @return true if the modifier was found and removed
 	 */
 	UFUNCTION(BlueprintCallable, Category = "Dynamic Attributes CDA", meta = (Keywords = "CDA, Component Dynamic Attributes"))
-	bool RemoveModifier(FGameplayTag Tag, const FAttributeModifierCDA& Modifier);
+	bool RemoveModifier(FGameplayTag Tag, const FAttributeModifierCDA &Modifier);
 
 	/**
 	 * Remove all modifiers originating from a specific source tag.
@@ -163,6 +166,17 @@ public:
 	 */
 	UFUNCTION(BlueprintCallable, Category = "Dynamic Attributes CDA", meta = (Keywords = "CDA, Component Dynamic Attributes"))
 	void RemoveModifiersFromSource(FGameplayTag Source);
+
+	/** Register attributes from a single DataAsset. */
+	UFUNCTION(BlueprintCallable, Category = "Dynamic Attributes CDA", meta = (Keywords = "CDA, Component Dynamic Attributes"))
+	void RegisterAttributesFromDataAsset(UAttributesDataAssetCDA *DataAsset, bool bOverrideExisting = false);
+
+	/** Register attributes from a collection DataAsset. */
+	UFUNCTION(BlueprintCallable, Category = "Dynamic Attributes CDA", meta = (Keywords = "CDA, Component Dynamic Attributes"))
+	void RegisterAttributesFromCollection(UAttributesCollectionDataAssetCDA *Collection, bool bOverrideExisting = false);
+
+	/** Rebuild runtime attributes from registered assets/collections. Clears runtime state and re-registers. */
+	void RebuildAttributesFromAssets();
 
 	/**
 	 * Get an attribute's base, min, and max values from its level table.
@@ -175,7 +189,7 @@ public:
 	 * @return true if the row was found in the level table
 	 */
 	UFUNCTION(BlueprintPure, Category = "Dynamic Attributes CDA | Scaling", meta = (Keywords = "CDA, Component Dynamic Attributes"))
-	bool GetAttributeValuesFromLevelTable(FGameplayTag Tag, int32 Level, float& OutBaseValue, float& OutMinValue, float& OutMaxValue) const;
+	bool GetAttributeValuesFromLevelTable(FGameplayTag Tag, int32 Level, float &OutBaseValue, float &OutMinValue, float &OutMaxValue) const;
 
 	/**
 	 * Get an attribute's value from its curve table.
@@ -208,7 +222,7 @@ private:
 	 * @param OutIndex Output index if found
 	 * @return true if the attribute exists in runtime storage
 	 */
-	bool TryGetAttributeIndex(FGameplayTag Tag, int32& OutIndex) const;
+	bool TryGetAttributeIndex(FGameplayTag Tag, int32 &OutIndex) const;
 
 	/**
 	 * Get the definition of an attribute from cached definitions.
@@ -216,14 +230,21 @@ private:
 	 * @param Tag The attribute gameplay tag
 	 * @return Pointer to the definition or nullptr if not found
 	 */
-	const FAttributeDefinitionCDA* GetAttributeDefinition(FGameplayTag Tag) const;
+	const FAttributeDefinitionCDA *GetAttributeDefinition(FGameplayTag Tag) const;
 
 	/**
 	 * Add an attribute definition to the internal definition table.
 	 *
 	 * @param Definition Definition to add
 	 */
-	void AddAttributeDefinition(const FAttributeDefinitionCDA& Definition);
+	void AddAttributeDefinition(const FAttributeDefinitionCDA &Definition);
+
+	/** Internal unified registration pipeline. Returns true if registered. */
+	bool RegisterAttributeInternal(
+			const FGameplayTag &Tag,
+			const FAttributeRuntimeDataCDA &RuntimeData,
+			const FAttributeDefinitionCDA &Definition,
+			bool bOverrideExisting);
 
 	/**
 	 * Remove an attribute by its runtime index.
@@ -247,7 +268,7 @@ private:
 	 * @param Operation Operation to perform
 	 * @param Value Operand value for the operation
 	 */
-	void ApplyOperation(float& TargetValue, EAttributeOperationCDA Operation, float Value) const;
+	void ApplyOperation(float &TargetValue, EAttributeOperationCDA Operation, float Value) const;
 
 	/**
 	 * Broadcast value change if the value actually changed.
@@ -263,5 +284,4 @@ private:
 	 */
 	UPROPERTY()
 	TArray<FAttributeDefinitionCDA> AttributeDefinitions;
-
 };

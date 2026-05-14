@@ -44,6 +44,61 @@ const FAttributeDefinitionCDA* UActorCDA::GetAttributeDefinition(FGameplayTag Ta
 	return &AttributeDefinitions[*FoundIndex];
 }
 
+bool UActorCDA::RegisterAttributeInternal(
+	const FGameplayTag& Tag,
+	const FAttributeRuntimeDataCDA& RuntimeData,
+	const FAttributeDefinitionCDA& Definition,
+	bool bOverrideExisting)
+{
+	if (!Tag.IsValid())
+	{
+		UE_LOG(LogComponentDynamicAttributes, Warning, TEXT("ActorCDA::RegisterAttributeInternal - Invalid GameplayTag."));
+		return false;
+	}
+
+	int32* ExistingIndex = AttributeIndex.Find(Tag);
+
+	if (ExistingIndex)
+	{
+		if (!bOverrideExisting)
+		{
+			return false;
+		}
+
+		Attributes[*ExistingIndex] = RuntimeData;
+		AttributeDefinitions[*ExistingIndex] = Definition;
+
+		FAttributeRuntimeDataCDA& Data = Attributes[*ExistingIndex];
+
+		Data.CachedMaxValue = FMath::Clamp(Data.BaseValue, Data.MinValue, Data.MaxValue);
+		Data.CurrentValue = FMath::Clamp(Data.CurrentValue, Data.MinValue, Data.CachedMaxValue);
+
+		if (Data.bNeedsRecalculation)
+		{
+			RecalculateAttributeIfNeeded(Tag, *ExistingIndex);
+		}
+
+		return true;
+	}
+
+	const int32 NewIndex = Attributes.Add(RuntimeData);
+
+	AttributeDefinitions.Add(Definition);
+	AttributeIndex.Add(Tag, NewIndex);
+
+	FAttributeRuntimeDataCDA& AddedData = Attributes[NewIndex];
+
+	AddedData.CachedMaxValue = FMath::Clamp(AddedData.BaseValue, AddedData.MinValue, AddedData.MaxValue);
+	AddedData.CurrentValue = FMath::Clamp(AddedData.CurrentValue, AddedData.MinValue, AddedData.CachedMaxValue);
+
+	if (AddedData.bNeedsRecalculation)
+	{
+		RecalculateAttributeIfNeeded(Tag, NewIndex);
+	}
+
+	return true;
+}
+
 void UActorCDA::RecalculateAttributeIfNeeded(FGameplayTag Tag, int32 Index)
 {
 	if (!Attributes.IsValidIndex(Index))

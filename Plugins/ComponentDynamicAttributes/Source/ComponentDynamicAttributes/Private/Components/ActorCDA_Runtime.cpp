@@ -27,74 +27,19 @@ float UActorCDA::GetCurrentValue(FGameplayTag Tag)
 	return Attributes[Index].CurrentValue;
 }
 
-void UActorCDA::RegisterAttribute(FGameplayTag Tag, const FAttributeRuntimeDataCDA& NewAttribute)
+void UActorCDA::RegisterAttribute(FName AttributeName, const FAttributeRuntimeDataCDA& NewAttribute)
 {
-	if (!Tag.IsValid())
-	{
-		UE_LOG(LogComponentDynamicAttributes, Warning, TEXT("ActorCDA::RegisterAttribute - Invalid GameplayTag: %s"), *Tag.ToString());
-		return;
-	}
+	const FGameplayTag Tag = FGameplayTag::RequestGameplayTag(AttributeName);
 
-	int32* FoundIndex = AttributeIndex.Find(Tag);
-	if (FoundIndex)
-	{
-		FAttributeRuntimeDataCDA& Data = Attributes[*FoundIndex];
-		const float OldValue = Data.CurrentValue;
-		Data = NewAttribute;
-		if (Data.CachedMaxValue <= 0.0f)
-		{
-			Data.CachedMaxValue = FMath::Clamp(Data.BaseValue, Data.MinValue, Data.MaxValue);
-		}
-		else
-		{
-			Data.CachedMaxValue = FMath::Clamp(Data.CachedMaxValue, Data.MinValue, Data.MaxValue);
-		}
-		Data.CurrentValue = FMath::Clamp(Data.CurrentValue, Data.MinValue, Data.CachedMaxValue);
+	// Build a definition using runtime values so RegisterAttributeInternal can keep definitions in sync
+	FAttributeDefinitionCDA Definition;
+	Definition.AttributeTag = Tag;
+	Definition.BaseValue = NewAttribute.BaseValue;
+	Definition.MinValue = NewAttribute.MinValue;
+	Definition.MaxValue = NewAttribute.MaxValue;
 
-		if (Data.bNeedsRecalculation)
-		{
-			RecalculateAttributeIfNeeded(Tag, *FoundIndex);
-		}
-		else
-		{
-			BroadcastIfValueChanged(Tag, OldValue, Data.CurrentValue);
-		}
-
-		if (AttributeDefinitions.IsValidIndex(*FoundIndex))
-		{
-			FAttributeDefinitionCDA& Definition = AttributeDefinitions[*FoundIndex];
-			Definition.AttributeTag = Tag;
-			Definition.BaseValue = Data.BaseValue;
-			Definition.MinValue = Data.MinValue;
-			Definition.MaxValue = Data.MaxValue;
-		}
-	}
-	else
-	{
-		const int32 NewIndex = Attributes.Add(NewAttribute);
-		AttributeIndex.Add(Tag, NewIndex);
-
-		FAttributeDefinitionCDA Definition;
-		Definition.AttributeTag = Tag;
-		Definition.BaseValue = NewAttribute.BaseValue;
-		Definition.MinValue = NewAttribute.MinValue;
-		Definition.MaxValue = NewAttribute.MaxValue;
-		AttributeDefinitions.Add(Definition);
-
-		FAttributeRuntimeDataCDA& AddedData = Attributes[NewIndex];
-		AddedData.CachedMaxValue = FMath::Clamp(AddedData.BaseValue, AddedData.MinValue, AddedData.MaxValue);
-		AddedData.CurrentValue = FMath::Clamp(AddedData.CurrentValue, AddedData.MinValue, AddedData.CachedMaxValue);
-
-		if (AddedData.Modifiers.Num() > 0)
-		{
-			AddedData.bNeedsRecalculation = true;
-		}
-
-		if (AddedData.bNeedsRecalculation)
-		{
-			RecalculateAttributeIfNeeded(Tag, NewIndex);
-		}
-	}
+	// Procedural registration should override existing by default (preserve previous behavior)
+	RegisterAttributeInternal(Tag, NewAttribute, Definition, true);
 }
 
 bool UActorCDA::HasAttribute(FGameplayTag Tag) const
